@@ -21,6 +21,8 @@ const LINKS = {
 
 // Newest first. Match times use local CET (Europe/Prague).
 const MATCHES = [
+    { date: "2026-12-21", event: "Wolvesden Invitational", opponent: "Zyne AC", score: "15:17", result: "L", note: "Overtime Thriller • vs Seed #1" },
+    { date: "2026-12-21", event: "Wolvesden Invitational", opponent: "UMECYB", score: "13:2", result: "W", note: "Opening Round • Seed #4 vs #5" },
     { date: "2026-12-10", event: "Playoffs • Round 1 (BO3)", opponent: "VIGIL Esports", score: "1:2", result: "L", note: "7:13, 14:12 (OT), 7:13 • Seed #20 vs #45" },
     { date: "2026-11-23", event: "Wolvesden Invitational", opponent: "Ashborn", score: "13:11", result: "W", note: "vs Seed #2 • Qualified for Final Tournament" },
     { date: "2026-11-23", event: "Wolvesden Invitational", opponent: "Maślarze", score: "13:5", result: "W", note: "Opening Round" },
@@ -83,6 +85,12 @@ const MATCHES = [
 ];
 
 const NEWS = [
+    {
+        date: "DECEMBER 21, 2026",
+        title: "WOLVESDEN INVITATIONAL: 13-2 OVER UMECYB & 15-17 OT THRILLER VS ZYNE AC",
+        content: "VINFO Esports opened tonight's Wolvesden Invitational with a dominant 13-2 victory over UMECYB before pushing #1 seed Zyne AC all the way to double overtime in an intense 15-17 battle. Huge fight from the squad — GGWP to both teams!",
+        important: true
+    },
     {
         date: "DECEMBER 10, 2026",
         title: "PLAYOFFS ROUND 1: HARD-FOUGHT 1-2 VS VIGIL ESPORTS",
