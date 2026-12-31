@@ -26,7 +26,7 @@ const MATCHES = [
     { date: "2026-12-27", event: "Ascent Breakout Series OVERDRIVE", opponent: "badli0ns", score: "13:8", result: "W" },
     { date: "2026-12-21", event: "Wolvesden Invitational", opponent: "Zyne AC", score: "15:17", result: "L", note: "Overtime Thriller • vs Seed #1" },
     { date: "2026-12-21", event: "Wolvesden Invitational", opponent: "UMECYB", score: "13:2", result: "W", note: "Opening Round • Seed #4 vs #5" },
-    { date: "2026-12-10", event: "Playoffs • Round 1 (BO3)", opponent: "VIGIL Esports", score: "1:2", result: "L", note: "7:13, 14:12 (OT), 7:13 • Seed #20 vs #45" },
+    { date: "2026-12-10", event: "EVC | The Surge #15 (BO3)", opponent: "VIGIL Esports", score: "1:2", result: "L", note: "Playoffs Round 1 • 7:13 (Sunset), 14:12 (OT), 7:13 • Seed #20 vs #45" },
     { date: "2026-12-08", event: "Tournament (BO1)", opponent: "Family", score: "7:13", result: "L", note: "Round 3 • Map: Abyss" },
     { date: "2026-12-08", event: "Tournament (BO1)", opponent: "K5 Valorant", score: "13:5", result: "W", note: "Map: Lotus" },
     { date: "2026-11-23", event: "Wolvesden Invitational", opponent: "Ashborn", score: "13:11", result: "W", note: "vs Seed #2 • Qualified for Final Tournament" },
@@ -104,8 +104,8 @@ const NEWS = [
     },
     {
         date: "DECEMBER 10, 2026",
-        title: "PLAYOFFS ROUND 1: HARD-FOUGHT 1-2 VS VIGIL ESPORTS",
-        content: "A fierce three-map Playoffs BO3 against VIGIL Esports ends in a close 1-2 defeat. After dropping Map 1 (7-13), VINFO bounced back with a clutch 14-12 overtime win on Map 2 before falling 7-13 in the decider. GGWP to VIGIL Esports — back to the grind!",
+        title: "THE SURGE #15 PLAYOFFS: HARD-FOUGHT 1-2 VS VIGIL ESPORTS",
+        content: "A fierce three-map BO3 against VIGIL Esports in Round 1 of the EVC | The Surge #15 playoffs ends in a close 1-2 defeat. After dropping Sunset (7-13), VINFO bounced back with a clutch 14-12 overtime win on Map 2 before falling 7-13 in the decider. GGWP to VIGIL Esports — back to the grind!",
         important: true
     },
     {
