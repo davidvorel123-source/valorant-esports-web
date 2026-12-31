@@ -321,6 +321,7 @@ const PLAYERS = {
         img: 'teikov.jpg',
         imgPos: 'center 18%',
         links: [
+            { label: 'VLR.GG', url: 'https://www.vlr.gg/player/72528/teikov' },
             { label: 'X / Twitter', url: 'https://x.com/teikovvlr' }
         ],
         stats: [95, 80, 85, 60, 95, 50],
