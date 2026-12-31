@@ -918,7 +918,6 @@ h1, h2, h3, h4, .brand-text {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 20px;
-    margin-bottom: 20px;
 }
 
 .join-card {
@@ -950,42 +949,6 @@ h1, h2, h3, h4, .brand-text {
     font-weight: 700;
 }
 .join-card .btn-row { margin-top: auto; padding-top: 8px; }
-
-.scrim-card {
-    padding: 28px;
-    display: grid;
-    grid-template-columns: 1fr 1.35fr;
-    gap: 32px;
-    align-items: start;
-}
-.scrim-copy { display: flex; flex-direction: column; gap: 12px; }
-.scrim-copy h3 { font-size: 1.9rem; }
-.scrim-copy p { color: var(--muted); font-size: 0.92rem; }
-
-.scrim-form { display: flex; flex-direction: column; gap: 14px; }
-.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.scrim-form label { display: flex; flex-direction: column; gap: 6px; }
-.scrim-form label span { font-size: 0.78rem; font-weight: 600; color: var(--muted); }
-
-.scrim-form input,
-.scrim-form textarea {
-    width: 100%;
-    padding: 10px 12px;
-    background: var(--bg);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-sm);
-    color: var(--text);
-    font: inherit;
-    font-size: 0.9rem;
-    transition: border-color 0.2s;
-}
-.scrim-form input:focus,
-.scrim-form textarea:focus { outline: none; border-color: var(--red); }
-
-.form-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-.form-status { font-size: 0.86rem; font-weight: 600; }
-.form-status.is-ok { color: var(--green); }
-.form-status.is-error { color: var(--red); }
 
 /* ---------- 9. FAQ ---------- */
 .faq-list { display: flex; flex-direction: column; gap: 10px; }
@@ -1242,7 +1205,7 @@ h1, h2, h3, h4, .brand-text {
 @media (max-width: 960px) {
     .news-grid, .roster-grid, .trophies-grid { grid-template-columns: repeat(2, 1fr); }
     .pillars-grid { grid-template-columns: repeat(2, 1fr); }
-    .about-top, .scrim-card, .footer-top { grid-template-columns: 1fr; }
+    .about-top, .footer-top { grid-template-columns: 1fr; }
     .about-metrics { max-width: 480px; }
 }
 
@@ -1270,7 +1233,7 @@ h1, h2, h3, h4, .brand-text {
 @media (max-width: 680px) {
     .section { padding: 64px 0; }
     .hero { padding: 48px 0 44px; }
-    .news-grid, .roster-grid, .trophies-grid, .pillars-grid, .join-top, .staff-grid, .form-row {
+    .news-grid, .roster-grid, .trophies-grid, .pillars-grid, .join-top, .staff-grid {
         grid-template-columns: 1fr;
     }
     .featured-match { padding: 22px 20px; }
