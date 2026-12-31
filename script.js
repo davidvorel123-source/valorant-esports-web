@@ -1041,57 +1041,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Scrim form -> Discord webhook
-    const scrimForm = document.getElementById('scrim-form');
-    if (scrimForm) {
-        scrimForm.addEventListener('submit', async e => {
-            e.preventDefault();
-            const val = id => document.getElementById(id).value.trim();
-            const status = document.getElementById('scrim-status');
-            const submitBtn = scrimForm.querySelector('button[type="submit"]');
-            const webhookUrl = 'https://discord.com/api/webhooks/1512559018714071132/iG15uEITjL1ubuKrQ_nB6fh6HP5thv_mPKij7hcseAqzNKUqyF7TQp2-qtdPDR7MrT61';
-
-            submitBtn.disabled = true;
-            submitBtn.textContent = 'Sending...';
-            status.hidden = true;
-
-            const payload = {
-                content: '🔔 New Scrim Request!',
-                embeds: [{
-                    title: '⚔️ Scrim Request: ' + val('scrim-team'),
-                    color: 16729685,
-                    fields: [
-                        { name: 'Team / Tracker', value: val('scrim-team'), inline: true },
-                        { name: 'Average Rank', value: val('scrim-rank'), inline: true },
-                        { name: 'Discord Contact', value: val('scrim-contact'), inline: true },
-                        { name: 'Message / Availability', value: val('scrim-msg') }
-                    ],
-                    timestamp: new Date().toISOString()
-                }]
-            };
-
-            try {
-                const res = await fetch(webhookUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-                if (!res.ok) throw new Error('Request failed');
-                status.textContent = 'Request sent — we will reach out on Discord.';
-                status.className = 'form-status is-ok';
-                scrimForm.reset();
-            } catch (err) {
-                console.error('Webhook error:', err);
-                status.textContent = 'Could not send request. Please message us directly on Discord.';
-                status.className = 'form-status is-error';
-            } finally {
-                status.hidden = false;
-                submitBtn.disabled = false;
-                submitBtn.textContent = 'Send request';
-            }
-        });
-    }
-
     // Dynamic copyright year
     const year = document.getElementById('year');
     if (year) year.textContent = new Date().getFullYear();
