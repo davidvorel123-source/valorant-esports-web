@@ -1231,6 +1231,10 @@ h1, h2, h3, h4, .brand-text {
 }
 
 @media (max-width: 680px) {
+    .about-metrics { gap: 8px; }
+    .metric { padding: 16px 6px; }
+    .metric-val { font-size: 2rem; }
+    .metric-lbl { font-size: 0.66rem; letter-spacing: 0.04em; }
     .section { padding: 64px 0; }
     .hero { padding: 48px 0 44px; }
     .news-grid, .roster-grid, .trophies-grid, .pillars-grid, .join-top, .staff-grid {
