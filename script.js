@@ -1,5 +1,5 @@
 /* =========================================================
-   VINFO Esports — site script (v89)
+   VINFO Esports — site script
    ---------------------------------------------------------
    HOW TO UPDATE THE SITE
    1) New match / result -> add ONE object at the top of MATCHES:
@@ -7,7 +7,7 @@
         { date: '2026-12-14', time: '19:00', event: 'Valorant Premier', opponent: 'TBD', upcoming: true },
       - Finished match:
         { date: '2026-12-14', event: 'Valorant Premier', opponent: 'Team X', score: '13:9', result: 'W', note: 'Map: Ascent' },
-      Hero strip, featured card, live bar, results list & W-L record
+      Hero strip, featured card, live bar, results, filters, form & W-L record
       all update automatically from this single array.
    2) News -> add an entry at the top of NEWS.
    ========================================================= */
@@ -394,16 +394,26 @@ function countdownParts(target) {
 const pad = n => String(n).padStart(2, '0');
 const resultClass = r => (r === 'W' ? 'is-win' : r === 'L' ? 'is-loss' : 'is-draw');
 
+const icon = n => `<svg class="icon" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const ext = 'target="_blank" rel="noopener noreferrer"';
+const RESULT_WORD = { W: 'Win', L: 'Loss' };
+
 /* ---------- match renderers ---------- */
 function renderCountdownHTML(m) {
     const { d, h, m: mi, s } = countdownParts(startOf(m).getTime());
-    return `<div class="countdown" aria-label="Countdown">
-        <div><span>${pad(d)}</span><small>DAYS</small></div>
-        <div><span>${pad(h)}</span><small>HRS</small></div>
-        <div><span>${pad(mi)}</span><small>MIN</small></div>
-        <div><span>${pad(s)}</span><small>SEC</small></div>
+    return `<div class="countdown" role="timer" aria-label="Time until match">
+        <div><span>${pad(d)}</span><small>days</small></div>
+        <div><span>${pad(h)}</span><small>hrs</small></div>
+        <div><span>${pad(mi)}</span><small>min</small></div>
+        <div><span>${pad(s)}</span><small>sec</small></div>
     </div>`;
 }
+
+const scoreHTML = score => {
+    const [us, them] = String(score).split(':');
+    if (them === undefined) return `<b class="us">${esc(score)}</b>`;
+    return `<b class="us">${esc(us)}</b><i>:</i><b>${esc(them)}</b>`;
+};
 
 function renderFeatured() {
     const el = document.getElementById('match-featured');
@@ -411,110 +421,127 @@ function renderFeatured() {
     const next = getNextMatch();
 
     if (next) {
-        const state = matchState(next);
-        el.className = 'featured-match card is-upcoming';
+        const live = matchState(next) === 'live';
+        el.className = `featured is-upcoming${live ? ' is-live' : ''}`;
         el.innerHTML = `
-            <div class="featured-top">
-                <span class="tag ${state === 'live' ? 'tag-live' : 'tag-green'}">${state === 'live' ? '● LIVE NOW' : 'NEXT MATCH'}</span>
-                <span class="featured-when">${esc(fmtWhen(next))}</span>
-            </div>
+            <p class="featured-top"><strong>${live ? 'Live now' : 'Next match'}</strong><span>${esc(fmtWhen(next))}</span></p>
+            <h3 class="featured-title">VINFO <span>vs</span> ${esc(next.opponent || 'TBD')}</h3>
             <p class="featured-event">${esc(next.event)}${next.stage ? ' • ' + esc(next.stage) : ''}</p>
-            <h3 class="featured-title">VINFO <span class="vs">vs</span> ${esc(next.opponent || 'TBD')}</h3>
             ${next.note ? `<p class="featured-note">${esc(next.note)}</p>` : ''}
-            <div class="featured-countdown" data-countdown>${state === 'live' ? '<p class="live-text">Match in progress — tune in live</p>' : renderCountdownHTML(next)}</div>
+            <div data-countdown>${live ? '<p class="featured-note">Match in progress. Tune in live.</p>' : renderCountdownHTML(next)}</div>
             <div class="btn-row">
-                <a class="btn btn-kick" href="${LINKS.kick}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-play"></i> Watch on Kick</a>
-                <a class="btn btn-ghost" href="${LINKS.discord}" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-discord"></i> Join Discord</a>
+                <a class="btn btn-primary" href="${LINKS.kick}" ${ext}>${icon('kick')} Watch on Kick</a>
+                <a class="btn btn-ghost" href="${LINKS.discord}" ${ext}>${icon('discord')} Join Discord</a>
             </div>`;
         return;
     }
 
     const last = getResults()[0];
     if (!last) { el.innerHTML = ''; return; }
-    const tagLabel = last.result === 'W' ? 'LATEST RESULT • WIN' : last.result === 'L' ? 'LATEST RESULT • LOSS' : 'LATEST RESULT';
-    el.className = `featured-match card ${resultClass(last.result)}`;
+    el.className = `featured ${resultClass(last.result)}`;
     el.innerHTML = `
-        <div class="featured-top">
-            <span class="tag ${last.result === 'W' ? 'tag-green' : 'tag-red'}">${tagLabel}</span>
-            <span class="featured-when">${esc(fmtDate(last))}</span>
-        </div>
-        <p class="featured-event">${esc(last.event)}</p>
-        <div class="featured-score">
+        <p class="featured-top"><strong>Latest result</strong><span>${esc(fmtDate(last))}</span></p>
+        <div class="scoreline">
             <span class="team">VINFO</span>
-            <span class="score ${resultClass(last.result)}">${esc(last.score)}</span>
+            <span class="score">${scoreHTML(last.score)}</span>
             <span class="team">${esc(last.opponent)}</span>
         </div>
+        <p class="featured-event">${esc(last.event)}</p>
         ${last.note ? `<p class="featured-note">${esc(last.note)}</p>` : ''}
-        <div class="featured-footer">
-            <span class="featured-next"><i class="fa-regular fa-calendar"></i> Next match announced on Discord</span>
-            <a class="btn btn-sm btn-ghost" href="${LINKS.discord}" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-discord"></i> Get notified</a>
-        </div>`;
+        <a class="text-link" href="${LINKS.discord}" ${ext}>Next match is announced on Discord ${icon('arrow')}</a>`;
 }
 
 function renderHeroStrip() {
     const el = document.getElementById('hero-match');
     if (!el) return;
     const next = getNextMatch();
+    let html = '';
     if (next) {
-        const state = matchState(next);
-        let right;
-        if (state === 'live') {
-            right = '<span class="tag tag-live">● LIVE</span>';
-        } else {
-            const { d, h, m } = countdownParts(startOf(next).getTime());
-            right = `<span class="strip-count">${d > 0 ? d + 'd ' : ''}${pad(h)}h ${pad(m)}m</span>`;
-        }
-        el.innerHTML = `<a href="#matches" class="hero-strip is-upcoming">
-            <span class="strip-label">${state === 'live' ? 'Live now' : 'Next match'}</span>
-            <span class="strip-main">${esc(next.event)} <em>vs</em> ${esc(next.opponent || 'TBD')}</span>
-            <span class="strip-when">${esc(fmtWhen(next))}</span>
-            ${right}
+        const live = matchState(next) === 'live';
+        const { d, h, m } = countdownParts(startOf(next).getTime());
+        html = `<a href="#matches" class="container${live ? ' is-live' : ''}">
+            <span class="strip-label">${live ? 'Live now' : 'Next match'}</span>
+            <strong>VINFO <i>vs</i> ${esc(next.opponent || 'TBD')}</strong>
+            <span class="strip-event">${esc(next.event)}, ${esc(fmtWhen(next))}</span>
+            <span class="strip-end">${live ? 'Watch the match' : `${d > 0 ? d + 'd ' : ''}${pad(h)}h ${pad(m)}m`}</span>
         </a>`;
-        return;
+    } else {
+        const last = getResults()[0];
+        if (last) {
+            html = `<a href="#matches" class="container">
+                <span class="strip-label">Latest result</span>
+                <strong>VINFO <b>${esc(last.score)}</b> ${esc(last.opponent)}</strong>
+                <span class="strip-event">${esc(last.event)}</span>
+                <span class="strip-end">All results ${icon('arrow')}</span>
+            </a>`;
+        }
     }
-    const last = getResults()[0];
-    if (!last) { el.innerHTML = ''; return; }
-    el.innerHTML = `<a href="#matches" class="hero-strip">
-        <span class="strip-label">Latest result</span>
-        <span class="strip-main">VINFO <b class="${resultClass(last.result)}">${esc(last.score)}</b> ${esc(last.opponent)}</span>
-        <span class="strip-when">${esc(last.event)}</span>
-    </a>`;
+    // Runs every second, so touch the page only when something changed
+    if (html !== renderHeroStrip.last) {
+        renderHeroStrip.last = html;
+        el.innerHTML = html;
+    }
 }
 
+// Win-loss record, win rate and current form, all counted from MATCHES
+function renderRecord() {
+    const el = document.getElementById('record');
+    if (!el) return;
+    const all = getResults();
+    const w = all.filter(m => m.result === 'W').length;
+    const l = all.filter(m => m.result === 'L').length;
+    if (!all.length) { el.innerHTML = ''; return; }
+    const form = all.slice(0, 10).reverse();
+    el.innerHTML = `
+        <p class="record-main"><strong>${w}<i>–</i>${l}</strong><span>Wins and losses</span></p>
+        <p class="record-rate"><strong>${Math.round(w / Math.max(1, w + l) * 100)}%</strong><span>Win rate</span></p>
+        <div class="record-form">
+            <ol>${form.map(m => `<li class="${resultClass(m.result)}" title="${esc(`${RESULT_WORD[m.result] || 'Draw'} ${m.score} vs ${m.opponent}`)}">${esc(m.result)}</li>`).join('')}</ol>
+            <span>Last ${form.length}, newest on the right</span>
+        </div>`;
+}
+
+// Filters appear by themselves when MATCHES has results for them
+const COMPETITIONS = [
+    { id: 'all', label: 'All', test: () => true },
+    { id: 'premier', label: 'Premier', test: m => /premier/i.test(m.event) },
+    { id: 'wolvesden', label: 'Wolvesden', test: m => /wolvesden/i.test(m.event) },
+    { id: 'vct', label: 'VCT', test: m => /vct/i.test(m.event) },
+    { id: 'other', label: 'Other', test: m => !/premier|wolvesden|vct/i.test(m.event) }
+];
+const RESULTS_LIMIT = 6;
 let showAllResults = false;
+let activeCompetition = 'all';
+
 function renderResults() {
     const list = document.getElementById('results-list');
     const btn = document.getElementById('results-toggle');
-    const record = document.getElementById('record');
+    const filter = document.getElementById('results-filter');
     if (!list) return;
 
-    const allRes = getResults();
-    const next = getNextMatch();
-    // Avoid duplicating the latest result right below the featured card when it is already shown above
-    const pool = next ? allRes : allRes.slice(1);
-    const LIMIT = 5;
-    const shown = showAllResults ? pool : pool.slice(0, LIMIT);
+    const all = getResults();
+    if (filter) {
+        filter.innerHTML = COMPETITIONS
+            .map(c => ({ ...c, n: all.filter(c.test).length }))
+            .filter(c => c.n)
+            .map(c => `<button type="button" data-competition="${c.id}" aria-pressed="${c.id === activeCompetition}">${c.label} <span>${c.n}</span></button>`)
+            .join('');
+    }
 
+    const pool = all.filter(COMPETITIONS.find(c => c.id === activeCompetition).test);
+    const shown = showAllResults ? pool : pool.slice(0, RESULTS_LIMIT);
     list.innerHTML = shown.map(m => `
-        <li class="result-row ${resultClass(m.result)}">
-            <span class="r-date">${esc(fmtDate(m))}</span>
-            <span class="r-body">
-                <span class="r-opp">vs ${esc(m.opponent)}</span>
-                <span class="r-event">${esc(m.event)}${m.note ? ' • ' + esc(m.note) : ''}</span>
-            </span>
+        <li class="${resultClass(m.result)}">
+            <span class="r-result" aria-label="${RESULT_WORD[m.result] || 'Draw'}">${esc(m.result)}</span>
             <span class="r-score">${esc(m.score)}</span>
+            <span class="r-body"><strong>${esc(m.opponent)}</strong>${m.note ? `<span>${esc(m.note)}</span>` : ''}</span>
+            <span class="r-event">${esc(m.event)}</span>
+            <span class="r-date">${esc(fmtDate(m))}</span>
         </li>`).join('');
 
     if (btn) {
-        btn.hidden = pool.length <= LIMIT;
-        btn.innerHTML = showAllResults
-            ? 'Show less <i class="fa-solid fa-chevron-up"></i>'
-            : `Show full match history (${allRes.length}) <i class="fa-solid fa-chevron-down"></i>`;
-    }
-    if (record) {
-        const w = allRes.filter(m => m.result === 'W').length;
-        const l = allRes.filter(m => m.result === 'L').length;
-        record.innerHTML = `<span class="rec-w">${w}W</span><span class="rec-sep">–</span><span class="rec-l">${l}L</span>`;
+        btn.hidden = pool.length <= RESULTS_LIMIT;
+        btn.textContent = showAllResults ? 'Show less' : `Show all ${pool.length} results`;
     }
 }
 
@@ -522,23 +549,16 @@ function renderLiveBar() {
     const bar = document.getElementById('live-bar');
     if (!bar) return;
     const next = getNextMatch();
-    const header = document.querySelector('.site-header');
-    let show = false;
-    if (next) {
-        const start = startOf(next).getTime();
-        const now = Date.now();
-        show = now >= start - LIVE_BAR_LEAD_H * 3600000;
-        if (show) {
-            const live = matchState(next) === 'live';
-            bar.innerHTML = `
-                <span class="lb-dot${live ? ' is-live' : ''}"></span>
-                <strong>${live ? 'LIVE NOW' : 'MATCH DAY'}</strong>
-                <span class="lb-text">${esc(next.event)} ${next.opponent && next.opponent !== 'TBD' ? 'vs ' + esc(next.opponent) + ' ' : ''}• ${esc(fmtWhen(next))}</span>
-                <a href="${LINKS.kick}" target="_blank" rel="noopener noreferrer" class="lb-btn"><i class="fa-solid fa-play"></i> Watch</a>`;
-        }
+    const show = !!next && Date.now() >= startOf(next).getTime() - LIVE_BAR_LEAD_H * 3600000;
+    if (show) {
+        const live = matchState(next) === 'live';
+        const opponent = next.opponent && next.opponent !== 'TBD' ? `vs ${next.opponent}, ` : '';
+        bar.innerHTML = `
+            <strong${live ? ' class="is-live"' : ''}>${live ? 'Live now' : 'Match day'}</strong>
+            <span>${esc(opponent + next.event)}, ${esc(fmtWhen(next))}</span>
+            <a href="${LINKS.kick}" ${ext}>Watch on Kick</a>`;
     }
     bar.hidden = !show;
-    if (header) header.classList.toggle('has-live', show);
 }
 
 function tickCountdowns() {
@@ -547,10 +567,13 @@ function tickCountdowns() {
     if (next && box && matchState(next) === 'upcoming') {
         box.innerHTML = renderCountdownHTML(next);
     }
-    const key = next ? `${next.date}${next.time}${matchState(next)}` : 'none';
+    // The live bar can also appear while the same match is still upcoming
+    const soon = !!next && Date.now() >= startOf(next).getTime() - LIVE_BAR_LEAD_H * 3600000;
+    const key = next ? `${next.date}${next.time}${matchState(next)}${soon}` : 'none';
     if (key !== tickCountdowns.lastKey) {
         tickCountdowns.lastKey = key;
         renderFeatured();
+        renderRecord();
         renderResults();
         renderLiveBar();
     }
@@ -558,27 +581,41 @@ function tickCountdowns() {
 }
 
 /* ---------- news renderer ---------- */
+const NEWS_LIMIT = 6;
 let showAllNews = false;
+
+// Emojis stay in NEWS for Discord/X posts, the site shows clean text
+const cleanText = s => String(s ?? '')
+    .replace(/[\p{Extended_Pictographic}\p{Regional_Indicator}\uFE0F\u200D]/gu, '')
+    .replace(/(\d)-(?=\d)/g, '$1\u2060-\u2060') // keep scores like 13-2 on one line
+    .replace(/\s{2,}/g, ' ').trim();
+const newsDate = s => String(s ?? '').toLowerCase().replace(/^[a-z]/, c => c.toUpperCase());
+
 function renderNews() {
-    const wrap = document.getElementById('news-list');
+    const lead = document.getElementById('news-lead');
+    const list = document.getElementById('news-list');
     const btn = document.getElementById('news-toggle');
-    if (!wrap) return;
-    const items = showAllNews ? NEWS : NEWS.slice(0, 3);
-    wrap.innerHTML = items.map(n => `
-        <article class="news-card card${n.important ? ' is-important' : ''}">
-            <time>${esc(n.date)}</time>
-            <h3>${esc(n.title)}</h3>
-            <p>${esc(n.content)}</p>
-        </article>`).join('');
+    if (!lead || !list || !NEWS.length) return;
+
+    const [first, ...rest] = NEWS;
+    lead.innerHTML = `
+        <article>
+            <time>${esc(newsDate(first.date))}</time>
+            <h3>${esc(cleanText(first.title))}</h3>
+            <p>${esc(cleanText(first.content))}</p>
+        </article>`;
+    list.innerHTML = (showAllNews ? rest : rest.slice(0, NEWS_LIMIT)).map(n => `
+        <details>
+            <summary><time>${esc(newsDate(n.date))}</time><span>${esc(cleanText(n.title))}</span>${icon('plus')}</summary>
+            <p>${esc(cleanText(n.content))}</p>
+        </details>`).join('');
     if (btn) {
-        btn.hidden = NEWS.length <= 3;
-        btn.innerHTML = showAllNews
-            ? 'Show less <i class="fa-solid fa-chevron-up"></i>'
-            : `Older news (${NEWS.length - 3}) <i class="fa-solid fa-chevron-down"></i>`;
+        btn.hidden = rest.length <= NEWS_LIMIT;
+        btn.textContent = showAllNews ? 'Show less' : `Show all ${NEWS.length} stories`;
     }
 }
 
-/* ---------- player modal (radar + valorant crosshair) ---------- */
+/* ---------- player profile (valorant crosshair) ---------- */
 const VAL_COLOR_MAP = {
     0: '#FFFFFF', 1: '#00FF44', 2: '#A2FF00', 3: '#D4FF00',
     4: '#FFFF00', 5: '#00FFFF', 6: '#FF00A0', 7: '#FF1A1A'
@@ -802,65 +839,23 @@ function renderCrosshairToContainer(code) {
     `;
 }
 
-function drawRadarChart(ctx, stats) {
-    if (!ctx || !stats) return;
-    const dpr = window.devicePixelRatio || 1;
-    const size = 280;
-    ctx.canvas.width = size * dpr;
-    ctx.canvas.height = size * dpr;
-    ctx.canvas.style.width = size + 'px';
-    ctx.canvas.style.height = size + 'px';
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, size, size);
+const STAT_LABELS = ['ACS', 'K/D', 'HS %', 'Clutch', 'Entry', 'Flex'];
 
-    const cx = size / 2;
-    const cy = size / 2;
-    const radius = 92;
-    const sides = 6;
-    const labels = ['ACS', 'K/D', 'HS %', 'Clutch', 'Entry', 'Flex'];
-
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
-    ctx.lineWidth = 1;
-    for (let r = 1; r <= 4; r++) {
-        ctx.beginPath();
-        for (let i = 0; i < sides; i++) {
-            const angle = (Math.PI * 2 * i / sides) - Math.PI / 2;
-            const x = cx + radius * (r / 4) * Math.cos(angle);
-            const y = cy + radius * (r / 4) * Math.sin(angle);
-            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        }
-        ctx.closePath();
-        ctx.stroke();
-    }
-
-    ctx.fillStyle = '#9aa4b2';
-    ctx.font = '600 11px Inter, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    for (let i = 0; i < sides; i++) {
-        const angle = (Math.PI * 2 * i / sides) - Math.PI / 2;
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.lineTo(cx + radius * Math.cos(angle), cy + radius * Math.sin(angle));
-        ctx.stroke();
-        ctx.fillText(labels[i], cx + (radius + 22) * Math.cos(angle), cy + (radius + 22) * Math.sin(angle));
-    }
-
-    ctx.beginPath();
-    ctx.fillStyle = 'rgba(255, 70, 85, 0.28)';
-    ctx.strokeStyle = '#ff4655';
-    ctx.lineWidth = 2;
-    for (let i = 0; i < sides; i++) {
-        const angle = (Math.PI * 2 * i / sides) - Math.PI / 2;
-        const val = stats[i] / 100;
-        const x = cx + radius * val * Math.cos(angle);
-        const y = cy + radius * val * Math.sin(angle);
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    }
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
+function copyWithFeedback(btn, text) {
+    if (btn.dataset.busy) return;
+    const prev = btn.innerHTML;
+    const done = html => {
+        btn.dataset.busy = '1';
+        btn.innerHTML = html;
+        setTimeout(() => { btn.innerHTML = prev; delete btn.dataset.busy; }, 1800);
+    };
+    const copied = navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject();
+    // If the browser blocks copying, show the text so it can be copied by hand
+    copied.then(() => done(`${icon('check')} Copied`), () => window.prompt('Copy this:', text));
 }
+
+const specHTML = rows => rows.filter(([, v]) => v)
+    .map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
 
 let activePlayer = null;
 function openPlayer(key) {
@@ -870,177 +865,101 @@ function openPlayer(key) {
     activePlayer = p;
 
     const img = document.getElementById('modal-img');
-    img.style.backgroundImage = `url('${p.img}')`;
-    img.style.backgroundPosition = p.imgPos || 'center';
+    img.src = p.img;
+    img.alt = p.name;
+    img.style.objectPosition = p.imgPos || 'center';
 
-    document.getElementById('modal-role').textContent = p.role;
     document.getElementById('modal-name').textContent = p.name;
-    const real = document.getElementById('modal-realname');
-    real.textContent = p.realname || '';
-    real.hidden = !p.realname;
-
-    document.getElementById('modal-details').innerHTML = `
-        <dt>Country</dt><dd>${esc(p.country)}</dd>
-        ${p.age ? `<dt>Age</dt><dd>${esc(p.age)}</dd>` : ''}
-        <dt>Mains</dt><dd>${esc(p.mains)}</dd>`;
-
+    document.getElementById('modal-role').textContent = p.role;
+    document.getElementById('modal-details').innerHTML = specHTML([['Country', p.country], ['Age', p.age], ['Mains', p.mains]]);
+    document.getElementById('modal-stats').innerHTML = p.stats
+        .map((v, i) => `<div><dt>${STAT_LABELS[i]}</dt><dd><span style="width: ${Number(v)}%"></span></dd></div>`).join('');
+    document.getElementById('modal-gear-info').innerHTML = specHTML(Object.entries(p.gear));
     document.getElementById('modal-socials').innerHTML = p.links
-        .map(l => `<a class="btn btn-sm btn-ghost" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a>`).join('');
-
-    document.getElementById('modal-gear-info').innerHTML = Object.entries(p.gear)
-        .map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
-
+        .map(l => `<a class="btn btn-sm btn-ghost" href="${esc(l.url)}" ${ext}>${esc(l.label)}</a>`).join('');
     renderCrosshairToContainer(p.crosshair);
-    const copyBtn = document.getElementById('btn-copy-crosshair');
-    copyBtn.textContent = 'Copy code';
-    copyBtn.onclick = () => {
-        navigator.clipboard.writeText(p.crosshair).catch(() => {});
-        copyBtn.textContent = 'Copied!';
-        setTimeout(() => { copyBtn.textContent = 'Copy code'; }, 1800);
-    };
 
-    switchTab('tab-overview');
-    modal.classList.add('active');
+    modal.showModal();
+    modal.scrollTop = 0;
     document.body.classList.add('modal-open');
-    modal.querySelector('.player-modal-close').focus();
-}
-
-function closePlayer() {
-    const modal = document.getElementById('player-modal');
-    if (!modal) return;
-    modal.classList.remove('active');
-    document.body.classList.remove('modal-open');
-}
-
-function switchTab(id) {
-    document.querySelectorAll('.modal-tab').forEach(t => {
-        const active = t.dataset.tab === id;
-        t.classList.toggle('active', active);
-        t.setAttribute('aria-selected', String(active));
-    });
-    document.querySelectorAll('.modal-tab-content').forEach(c => {
-        c.hidden = c.id !== id;
-    });
-    if (id === 'tab-stats' && activePlayer) {
-        const canvas = document.getElementById('radar-chart');
-        if (canvas) drawRadarChart(canvas.getContext('2d'), activePlayer.stats);
-    }
-    if (id === 'tab-gear' && activePlayer) {
-        renderCrosshairToContainer(activePlayer.crosshair);
-    }
 }
 
 /* ---------- init ---------- */
 document.addEventListener('DOMContentLoaded', () => {
     // Mobile nav toggle
-    const menuBtn = document.querySelector('.mobile-menu-btn');
-    const navLinks = document.querySelector('.nav-links');
-    if (menuBtn && navLinks) {
-        const setMenu = open => {
-            navLinks.classList.toggle('nav-open', open);
-            menuBtn.classList.toggle('open', open);
-            menuBtn.setAttribute('aria-expanded', String(open));
-        };
-        menuBtn.addEventListener('click', e => {
-            e.stopPropagation();
-            setMenu(!navLinks.classList.contains('nav-open'));
-        });
-        navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
-        document.addEventListener('click', e => { if (!e.target.closest('.navbar')) setMenu(false); });
-        window.addEventListener('resize', () => { if (window.innerWidth > 900) setMenu(false); });
-    }
-
-    // Header elevation on scroll
-    const header = document.querySelector('.site-header');
-    const onScroll = () => header && header.classList.toggle('scrolled', window.scrollY > 16);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
+    const menuBtn = document.querySelector('.menu-btn');
+    const navLinks = document.getElementById('nav-links');
+    const setMenu = open => {
+        navLinks.classList.toggle('is-open', open);
+        menuBtn.setAttribute('aria-expanded', String(open));
+    };
+    menuBtn.addEventListener('click', () => setMenu(!navLinks.classList.contains('is-open')));
+    navLinks.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+    document.addEventListener('click', e => { if (!e.target.closest('.navbar')) setMenu(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
 
     // Matches & news
     renderNews();
     tickCountdowns();
     setInterval(tickCountdowns, 1000);
 
-    const resultsBtn = document.getElementById('results-toggle');
-    if (resultsBtn) {
-        resultsBtn.addEventListener('click', () => {
-            showAllResults = !showAllResults;
-            renderResults();
-        });
-    }
-    const newsBtn = document.getElementById('news-toggle');
-    if (newsBtn) {
-        newsBtn.addEventListener('click', () => {
-            showAllNews = !showAllNews;
-            renderNews();
-        });
-    }
-
-    // Subtle scroll reveal
-    const reveals = document.querySelectorAll('.reveal');
-    if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        const io = new IntersectionObserver(entries => {
-            entries.forEach(en => {
-                if (en.isIntersecting) {
-                    en.target.classList.add('is-visible');
-                    io.unobserve(en.target);
-                }
-            });
-        }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
-        reveals.forEach(el => io.observe(el));
-    } else {
-        reveals.forEach(el => el.classList.add('is-visible'));
-    }
-
-    // FAQ accordion
-    document.querySelectorAll('.faq-question').forEach(q => {
-        q.addEventListener('click', () => {
-            const item = q.closest('.faq-item');
-            const open = item.classList.contains('open');
-            document.querySelectorAll('.faq-item').forEach(i => {
-                i.classList.remove('open');
-                i.querySelector('.faq-question').setAttribute('aria-expanded', 'false');
-                i.querySelector('.faq-answer').style.maxHeight = null;
-            });
-            if (!open) {
-                item.classList.add('open');
-                q.setAttribute('aria-expanded', 'true');
-                const ans = item.querySelector('.faq-answer');
-                ans.style.maxHeight = ans.scrollHeight + 'px';
-            }
-        });
+    document.getElementById('results-toggle').addEventListener('click', () => {
+        showAllResults = !showAllResults;
+        renderResults();
+        if (!showAllResults) document.getElementById('results-filter').scrollIntoView({ block: 'center' });
+    });
+    document.getElementById('results-filter').addEventListener('click', e => {
+        const btn = e.target.closest('[data-competition]');
+        if (!btn) return;
+        activeCompetition = btn.dataset.competition;
+        showAllResults = false;
+        renderResults();
+        document.querySelector(`[data-competition="${activeCompetition}"]`).focus();
+    });
+    document.getElementById('news-toggle').addEventListener('click', () => {
+        showAllNews = !showAllNews;
+        renderNews();
+        if (!showAllNews) document.getElementById('news').scrollIntoView();
     });
 
-    // Player modal
-    document.querySelectorAll('[data-player]').forEach(card => {
-        const open = () => openPlayer(card.dataset.player);
-        card.addEventListener('click', e => { if (!e.target.closest('a')) open(); });
-        card.addEventListener('keydown', e => {
-            if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                open();
-            }
+    // Highlight the section being read in the navigation
+    if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(entries => {
+            entries.filter(en => en.isIntersecting).forEach(en => {
+                navLinks.querySelectorAll('a').forEach(a => {
+                    if (a.hash === `#${en.target.id}`) a.setAttribute('aria-current', 'true');
+                    else a.removeAttribute('aria-current');
+                });
+            });
+        }, { rootMargin: '-45% 0px -54% 0px' });
+        document.querySelectorAll('main > section').forEach(s => io.observe(s));
+    }
+
+    // Hero mark follows the mouse a little (desktop only)
+    const hero = document.querySelector('.hero');
+    if (window.matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
+        hero.addEventListener('pointermove', e => {
+            hero.style.setProperty('--px', (e.clientX / window.innerWidth - 0.5).toFixed(3));
+            hero.style.setProperty('--py', (e.clientY / window.innerHeight - 0.5).toFixed(3));
         });
+    }
+
+    // Player profiles: the whole card is clickable, the name is the real button
+    document.querySelectorAll('[data-player]').forEach(card => {
+        card.addEventListener('click', e => { if (!e.target.closest('a')) openPlayer(card.dataset.player); });
     });
     const modal = document.getElementById('player-modal');
-    if (modal) {
-        modal.querySelector('.player-modal-close').addEventListener('click', closePlayer);
-        modal.addEventListener('click', e => { if (e.target === modal) closePlayer(); });
-        document.addEventListener('keydown', e => { if (e.key === 'Escape') closePlayer(); });
-        document.querySelectorAll('.modal-tab').forEach(t => t.addEventListener('click', () => switchTab(t.dataset.tab)));
-    }
+    modal.querySelector('.profile-close').addEventListener('click', () => modal.close());
+    modal.addEventListener('click', e => { if (e.target === modal) modal.close(); });
+    modal.addEventListener('close', () => document.body.classList.remove('modal-open'));
+    document.getElementById('btn-copy-crosshair').addEventListener('click', e => {
+        if (activePlayer) copyWithFeedback(e.currentTarget, activePlayer.crosshair);
+    });
 
     // Copy buttons (email / discord tag)
     document.querySelectorAll('[data-copy]').forEach(btn => {
-        btn.addEventListener('click', () => {
-            navigator.clipboard.writeText(btn.dataset.copy).catch(() => {});
-            const prev = btn.innerHTML;
-            btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied';
-            setTimeout(() => { btn.innerHTML = prev; }, 1800);
-        });
+        btn.addEventListener('click', () => copyWithFeedback(btn, btn.dataset.copy));
     });
 
-    // Dynamic copyright year
-    const year = document.getElementById('year');
-    if (year) year.textContent = new Date().getFullYear();
+    document.getElementById('year').textContent = new Date().getFullYear();
 });
