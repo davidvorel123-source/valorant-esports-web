@@ -297,7 +297,6 @@ const PLAYERS = {
     },
     teikov: {
         name: 'Teikov',
-        realname: 'Matyáš Řehák',
         role: 'Duelist',
         country: 'Czech Republic',
         age: 17,
