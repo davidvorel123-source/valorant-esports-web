@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
     <meta charset="UTF-8">
+    <script>document.documentElement.className = "js";</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>VINFO Esports | Valorant Esports Team</title>
     <meta name="description" content="Official website of VINFO Esports — Czech-founded international Valorant team competing in Premier Invite and EMEA tournaments.">
@@ -22,7 +23,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;800;900&family=Sofia+Sans:wght@400;500;600;700&display=swap">
-    <link rel="stylesheet" href="styles.css?v=102">
+    <link rel="stylesheet" href="styles.css?v=110">
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -81,6 +82,7 @@
             <div class="hero-art" aria-hidden="true">
                 <div class="hero-slab"></div>
                 <img src="vinfo-mark.svg" alt="" width="472" height="512" class="hero-mark">
+                <canvas id="hero-canvas"></canvas>
             </div>
             <div class="container hero-inner">
                 <h1>VINFO <span>Esports</span></h1>
@@ -94,9 +96,9 @@
                     <li><strong>VCT EMEA</strong> Contender</li>
                 </ul>
             </div>
-            <!-- Filled from MATCHES in script.js -->
-            <div id="hero-match" class="hero-match"></div>
         </section>
+        <!-- Filled from MATCHES in script.js -->
+        <div id="hero-match" class="hero-match"></div>
 
         <!-- 2. MATCHES (everything here is generated from MATCHES in script.js) -->
         <section id="matches" class="section">
@@ -107,9 +109,10 @@
                     <div id="record" class="record"></div>
                 </div>
                 <div class="results-head">
-                    <h3>Results</h3>
+                    <h3>Season 2026</h3>
                     <div id="results-filter" class="filter" role="group" aria-label="Filter results by competition"></div>
                 </div>
+                <div id="season" class="season"></div>
                 <ul id="results-list" class="results"></ul>
                 <button type="button" id="results-toggle" class="btn btn-ghost btn-more" hidden></button>
             </div>
@@ -122,6 +125,7 @@
                     <h2>Roster</h2>
                     <p>We are rebuilding around our core duo. Three starter spots are open.</p>
                 </div>
+            </div>
                 <div class="players">
                     <article class="player" data-player="dejwrix">
                         <div class="player-photo"><img src="dejwrix.jpg" alt="Dejwrix" width="600" height="800" loading="lazy" style="object-position: 50% 35%"></div>
@@ -150,8 +154,18 @@
                             <div class="player-links"><a href="https://www.vlr.gg/player/8525/marcel" target="_blank" rel="noopener noreferrer" aria-label="Marcel on VLR.gg">VLR.gg</a><a href="https://x.com/marceldzia" target="_blank" rel="noopener noreferrer" aria-label="Marcel on X">X</a><span class="player-hint">Gear &amp; crosshair <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span></div>
                         </div>
                     </article>
+                    <a class="player player-open-spot" href="#join">
+                        <img src="vinfo-mark.svg" alt="" width="472" height="512" loading="lazy">
+                        <div class="player-body">
+                            <h3>Your spot</h3>
+                            <p class="player-role">Initiator, Controller, Sentinel</p>
+                            <p class="player-mains">Immortal 3+ and fluent English</p>
+                            <div class="player-links"><span class="player-hint">Apply for tryouts <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span></div>
+                        </div>
+                    </a>
                 </div>
 
+            <div class="container">
                 <div class="roster-more">
                     <h3>Open positions</h3>
                     <ul class="slots">
@@ -162,6 +176,30 @@
                     </ul>
                     <h3>Management</h3>
                     <p class="staff"><strong>kohteihep</strong> <svg class="flag" role="img" aria-label="Ukraine"><use href="#f-ua"/></svg><span>Manager, team logistics &amp; operations</span></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- THE RANGE (crosshairs come from PLAYERS in script.js) -->
+        <section id="range" class="section">
+            <div class="container">
+                <div class="section-head">
+                    <h2>Shoot with our crosshairs</h2>
+                    <p>Pick a player, hit 20 targets, then copy the crosshair straight into Valorant.</p>
+                </div>
+                <div class="range-bar">
+                    <div id="range-picker" class="filter" role="group" aria-label="Choose a crosshair"></div>
+                    <button type="button" id="range-copy" class="btn btn-ghost btn-sm"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg> Copy crosshair code</button>
+                </div>
+                <div id="range-arena" class="range">
+                    <div class="range-target" aria-hidden="true"></div>
+                    <div class="range-cross" aria-hidden="true"></div>
+                    <p class="range-hud" aria-hidden="true"></p>
+                    <div class="range-panel" aria-live="polite">
+                        <h3>20 targets</h3>
+                        <p>Speed and accuracy both count. Press Esc to stop.</p>
+                        <button type="button" class="btn btn-primary">Start</button>
+                    </div>
                 </div>
             </div>
         </section>
@@ -330,6 +368,7 @@
                 <p>Site by <a href="https://venvio.dev" target="_blank" rel="noopener noreferrer">Venvio</a></p>
             </div>
         </div>
+        <p class="footer-mark" aria-hidden="true">VINFO</p>
     </footer>
 
     <!-- Player profile, filled from PLAYERS in script.js -->
@@ -353,6 +392,7 @@
         </div>
     </dialog>
 
-    <script src="script.js?v=102"></script>
+    <script src="script.js?v=110"></script>
+    <script src="fang.js?v=110"></script>
 </body>
 </html>
