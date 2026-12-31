@@ -19,7 +19,7 @@ const LINKS = {
     discord: 'https://discord.gg/9kUvFVUeXs'
 };
 
-// Newest first. Match times use local CET (Europe/Prague).
+// Newest first. Enter match times in Czech time (Europe/Prague), summer and winter.
 const MATCHES = [
     { date: "2026-12-21", event: "Wolvesden Invitational", opponent: "Zyne AC", score: "15:17", result: "L", note: "Overtime Thriller • vs Seed #1" },
     { date: "2026-12-21", event: "Wolvesden Invitational", opponent: "UMECYB", score: "13:2", result: "W", note: "Opening Round • Seed #4 vs #5" },
@@ -346,21 +346,40 @@ const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', '
 const DAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const startOf = m => new Date(`${m.date}T${m.time || '00:00'}:00`);
+// Match dates/times are Czech time (Europe/Prague) for every visitor; CET/CEST switches automatically.
+const pragueClock = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Europe/Prague', hourCycle: 'h23',
+    year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric'
+});
+// Prague wall-clock time of a timestamp, encoded as if it were UTC
+function pragueWall(ts) {
+    const p = {};
+    pragueClock.formatToParts(ts).forEach(({ type, value }) => { p[type] = Number(value); });
+    return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+}
+const pragueOffset = ts => pragueWall(ts) - Math.floor(ts / 1000) * 1000;
+
+function startOf(m) {
+    const wall = Date.parse(`${m.date}T${m.time || '00:00'}:00Z`);
+    if (Number.isNaN(wall)) return new Date(NaN);
+    // Second pass keeps the offset right around the summer/winter time change
+    return new Date(wall - pragueOffset(wall - pragueOffset(wall)));
+}
+
+const dayOf = m => new Date(`${m.date}T00:00:00Z`);
 const fmtDate = m => {
-    const d = startOf(m);
-    return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+    const d = dayOf(m);
+    return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 };
 
 function fmtWhen(m) {
-    const d = startOf(m);
-    const today = new Date(); today.setHours(0, 0, 0, 0);
-    const day = new Date(d); day.setHours(0, 0, 0, 0);
-    const diff = Math.round((day - today) / 86400000);
-    const time = m.time ? ` • ${m.time} CET` : '';
+    const d = dayOf(m);
+    const diff = Math.floor(d / 86400000) - Math.floor(pragueWall(Date.now()) / 86400000);
+    const zone = pragueOffset(startOf(m).getTime()) === 7200000 ? 'CEST' : 'CET';
+    const time = m.time ? ` • ${m.time} ${zone}` : '';
     if (diff === 0) return `TODAY${time}`;
     if (diff === 1) return `TOMORROW${time}`;
-    return `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}${time}`;
+    return `${DAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}${time}`;
 }
 
 function matchState(m, now = Date.now()) {
